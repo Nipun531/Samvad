@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model users {
+  user_uuid                Int      @id @default(autoincrement())
+  username                 String   @unique
+  email                    String   @unique
+  password                 String
+  created_at               DateTime @default(now())
+  updated_at               DateTime @updatedAt
+  is_deleted               Boolean  @default(false)
+  last_seen                DateTime?
+  conversations1 user_direct_mapping[] @relation("User1")
+  conversations2 user_direct_mapping[] @relation("User2")
+  direct_messages          direct_messages[]
+
+}
+
+model user_direct_mapping{
+  conversation_id   Int           @id @default(autoincrement())
+  user_uuid_1       Int 
+  user_uuid_2       Int   
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  is_connected      Boolean       @default(true)
+  user1 users      @relation("User1", fields: [user_uuid_1], references: [user_uuid])
+  user2 users      @relation("User2", fields: [user_uuid_2], references: [user_uuid])
+  direct_messages  direct_messages[]
+  @@unique([user_uuid_1, user_uuid_2])
+}
+
+model direct_messages {
+  id                      Int                  @id @default(autoincrement())
+  text                    String
+  sender_id               Int
+  conversation_id         Int
+  createdAt               DateTime             @default(now())
+  is_deleted              Boolean              @default(false)
+  user_direct_mapping     user_direct_mapping  @relation(fields: [conversation_id], references: [conversation_id])
+  users                   users                @relation(fields:[sender_id],references:[user_uuid]) 
+}
